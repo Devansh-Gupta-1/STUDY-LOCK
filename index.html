@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyLock — Protect Your Study Intention</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ LOADER ═══ -->
+<div id="loader" class="loader-screen">
+  <div class="loader-inner">
+    <div class="loader-logo">
+      <span class="loader-icon">⚡</span>
+      <span class="loader-text">STUDYLOCK</span>
+    </div>
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+    <div class="loader-status">Initializing neural focus engine…</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LOGIN ═══ -->
+<section id="screen-login" class="screen active">
+  <div class="login-bg">
+    <div class="grid-overlay"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="login-card glass">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <h1 class="brand-name">StudyLock</h1>
+      <p class="brand-tagline">Protect Your Study Intention</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Sign In</button>
+      <button class="auth-tab" data-tab="signup">Sign Up</button>
+    </div>
+    <div id="login-form" class="auth-form">
+      <div class="field-group">
+        <label>Email</label>
+        <div class="input-wrap"><span class="input-icon">✉</span><input type="email" placeholder="you@domain.com" /></div>
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <div class="input-wrap"><span class="input-icon">🔒</span><input type="password" placeholder="••••••••" /></div>
+      </div>
+      <button class="btn-primary btn-glow" onclick="App.goTo('intent')">
+        <span>Activate Focus</span><span class="btn-arrow">→</span>
+      </button>
+    </div>
+    <div id="signup-form" class="auth-form hidden">
+      <div class="field-group">
+        <label>Full Name</label>
+        <div class="input-wrap"><span class="input-icon">👤</span><input type="text" placeholder="Alex Chen" /></div>
+      </div>
+      <div class="field-group">
+        <label>Email</label>
+        <div class="input-wrap"><span class="input-icon">✉</span><input type="email" placeholder="you@domain.com" /></div>
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <div class="input-wrap"><span class="input-icon">🔒</span><input type="password" placeholder="••••••••" /></div>
+      </div>
+      <button class="btn-primary btn-glow" onclick="App.goTo('intent')">
+        <span>Create Account</span><span class="btn-arrow">→</span>
+      </button>
+    </div>
+    <p class="login-footnote">By continuing, you agree to enter deep focus mode 🧠</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ APP SHELL ═══ -->
+<div id="app-shell" class="app-shell hidden">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-brand">
+      <span class="sb-icon">⚡</span>
+      <span class="sb-name">StudyLock</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-screen="dashboard" onclick="App.nav('dashboard')">
+        <span class="nav-icon">⊞</span><span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" data-screen="analytics" onclick="App.nav('analytics')">
+        <span class="nav-icon">📊</span><span class="nav-label">Analytics</span>
+      </button>
+      <button class="nav-item" data-screen="insights" onclick="App.nav('insights')">
+        <span class="nav-icon">🧠</span><span class="nav-label">Insights</span>
+      </button>
+      <button class="nav-item" data-screen="settings" onclick="App.nav('settings')">
+        <span class="nav-icon">⚙</span><span class="nav-label">Settings</span>
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="session-mini" id="session-mini" style="display:none">
+        <div class="mini-label">ACTIVE SESSION</div>
+        <div class="mini-timer" id="mini-timer">00:00</div>
+        <div class="mini-subject" id="mini-subject">—</div>
+      </div>
+      <button class="btn-exit" onclick="App.emergencyExit()">
+        <span>⏹</span> Exit Session
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-area">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="hamburger" onclick="App.toggleSidebar()">☰</button>
+      <div class="clock-wrap">
+        <span id="live-clock" class="live-clock">00:00:00</span>
+        <span id="live-date" class="live-date">Loading…</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn tooltip" data-tip="Toggle Theme" onclick="App.toggleTheme()">◑</button>
+        <button class="icon-btn tooltip" data-tip="Notifications">🔔</button>
+        <div class="avatar">AC</div>
+      </div>
+    </header>
+
+    <!-- ── DASHBOARD ── -->
+    <section class="panel active" id="panel-dashboard">
+
+      <!-- Intent or session -->
+      <div id="intent-view">
+        <div class="panel-header">
+          <h2 class="panel-title">Declare Your <span class="accent">Intent</span></h2>
+          <p class="panel-sub">Focus starts with clarity. What are you studying today?</p>
+        </div>
+        <div class="intent-card glass">
+          <div class="intent-grid">
+            <div class="field-group">
+              <label>Study Topic</label>
+              <div class="input-wrap">
+                <span class="input-icon">📚</span>
+                <input type="text" id="study-topic" placeholder="e.g. Binary Trees, Derivatives…" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Subject</label>
+              <div class="select-wrap">
+                <select id="study-subject">
+                  <option value="">Select subject…</option>
+                  <option>Data Structures & Algorithms</option>
+                  <option>Mathematics</option>
+                  <option>Operating Systems</option>
+                  <option>Blockchain</option>
+                  <option>Machine Learning</option>
+                  <option>Physics</option>
+                  <option>Chemistry</option>
+                  <option>History</option>
+                  <option>Literature</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="field-group mt-lg">
+            <label>Session Duration</label>
+            <div class="time-pills">
+              <button class="pill" data-min="5">5 min</button>
+              <button class="pill active" data-min="25">25 min</button>
+              <button class="pill" data-min="30">30 min</button>
+              <button class="pill" data-min="45">45 min</button>
+              <button class="pill" data-min="60">1 hr</button>
+              <button class="pill" data-min="90">1.5 hr</button>
+              <div class="pill-custom">
+                <input type="number" id="custom-min" placeholder="Custom" min="1" max="300" />
+                <span>min</span>
+              </div>
+            </div>
+          </div>
+          <div class="field-group mt-md">
+            <label>Focus Mode</label>
+            <div class="mode-toggle-group">
+              <button class="mode-btn active" data-mode="deep">
+                <span class="mode-icon">🔐</span>
+                <div><strong>Deep Mode</strong><small>Strict — no distractions allowed</small></div>
+              </button>
+              <button class="mode-btn" data-mode="light">
+                <span class="mode-icon">🌊</span>
+                <div><strong>Flow Mode</strong><small>Flexible — gentle reminders</small></div>
+              </button>
+            </div>
+          </div>
+          <button class="btn-primary btn-glow btn-full mt-lg" onclick="App.startSession()">
+            <span class="btn-ripple"></span>
+            <span>⚡ Lock In &amp; Start Session</span>
+          </button>
+        </div>
+
+        <!-- Stats row -->
+        <div class="stats-row">
+          <div class="stat-card glass">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-info">
+              <div class="stat-val">7</div>
+              <div class="stat-lbl">Day Streak</div>
+            </div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-icon">⏱</div>
+            <div class="stat-info">
+              <div class="stat-val">4.2h</div>
+              <div class="stat-lbl">Today</div>
+            </div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-info">
+              <div class="stat-val">83</div>
+              <div class="stat-lbl">Focus Score</div>
+            </div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-icon">🚫</div>
+            <div class="stat-info">
+              <div class="stat-val">3</div>
+              <div class="stat-lbl">Blocks Today</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Session View -->
+      <div id="session-view" style="display:none">
+        <div class="session-layout">
+          <div class="session-left">
+            <div class="session-subject-badge glass" id="session-subject-badge">DSA</div>
+            <div class="timer-ring-wrap">
+              <svg class="timer-ring" viewBox="0 0 220 220">
+                <circle class="ring-bg" cx="110" cy="110" r="96" />
+                <circle class="ring-fill" id="ring-fill" cx="110" cy="110" r="96" />
+              </svg>
+              <div class="timer-inner">
+                <div class="timer-display" id="timer-display">25:00</div>
+                <div class="timer-status" id="timer-status">FOCUSING</div>
+              </div>
+            </div>
+            <div class="session-controls">
+              <button class="ctrl-btn tooltip" data-tip="Pause" id="btn-pause" onclick="App.togglePause()">⏸</button>
+              <button class="ctrl-btn ctrl-stop tooltip" data-tip="End Session" onclick="App.endSession()">⏹</button>
+              <button class="ctrl-btn tooltip" data-tip="+5 min" onclick="App.addTime(5)">+5</button>
+            </div>
+          </div>
+          <div class="session-right">
+            <div class="session-info-card glass">
+              <div class="si-row">
+                <span class="si-lbl">Topic</span>
+                <span class="si-val" id="si-topic">—</span>
+              </div>
+              <div class="si-row">
+                <span class="si-lbl">Mode</span>
+                <span class="si-val" id="si-mode">Deep</span>
+              </div>
+              <div class="si-row">
+                <span class="si-lbl">Started</span>
+                <span class="si-val" id="si-started">—</span>
+              </div>
+              <div class="si-row">
+                <span class="si-lbl">Distractions</span>
+                <span class="si-val distr-val" id="si-distractions">0</span>
+              </div>
+            </div>
+            <div class="quote-card glass" id="quote-card">
+              <div class="quote-icon">"</div>
+              <p class="quote-text" id="quote-text">The secret of getting ahead is getting started.</p>
+              <p class="quote-author" id="quote-author">— Mark Twain</p>
+            </div>
+            <div class="reminder-card glass pulse-gentle" id="reminder-card">
+              <span class="reminder-icon">🧠</span>
+              <span id="reminder-text">Stay locked in. You're doing great!</span>
+            </div>
+            <div class="live-score-card glass">
+              <div class="ls-label">Live Focus Score</div>
+              <div class="ls-score" id="live-focus-score">100</div>
+              <div class="ls-bar"><div class="ls-fill" id="ls-fill" style="width:100%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ANALYTICS ── -->
+    <section class="panel" id="panel-analytics">
+      <div class="panel-header">
+        <h2 class="panel-title">Analytics <span class="accent">Dashboard</span></h2>
+        <div class="period-toggle">
+          <button class="period-btn active" data-period="weekly">Weekly</button>
+          <button class="period-btn" data-period="daily">Daily</button>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="chart-card glass span-2">
+          <h3 class="chart-title">⏱ Study Hours</h3>
+          <canvas id="chart-hours"></canvas>
+        </div>
+        <div class="chart-card glass">
+          <h3 class="chart-title">🎯 Focus Score</h3>
+          <canvas id="chart-focus"></canvas>
+        </div>
+        <div class="chart-card glass">
+          <h3 class="chart-title">🚫 Distraction Attempts</h3>
+          <canvas id="chart-dist"></canvas>
+        </div>
+        <div class="chart-card glass">
+          <h3 class="chart-title">📚 Subject Distribution</h3>
+          <canvas id="chart-subject"></canvas>
+        </div>
+        <div class="analytics-stats glass">
+          <h3 class="chart-title">This Week</h3>
+          <div class="a-stat"><span>Total Study Time</span><strong>18.4 hrs</strong></div>
+          <div class="a-stat"><span>Avg Focus Score</span><strong>78 / 100</strong></div>
+          <div class="a-stat"><span>Sessions Completed</span><strong>14</strong></div>
+          <div class="a-stat"><span>Streak</span><strong>7 days 🔥</strong></div>
+          <div class="progress-row">
+            <span>Weekly Goal (20 hrs)</span>
+            <div class="prog-bar"><div class="prog-fill" style="width:92%"></div></div>
+            <span>92%</span>
+          </div>
+          <div class="progress-row">
+            <span>DSA Mastery</span>
+            <div class="prog-bar"><div class="prog-fill accent-green" style="width:67%"></div></div>
+            <span>67%</span>
+          </div>
+          <div class="progress-row">
+            <span>Math Consistency</span>
+            <div class="prog-bar"><div class="prog-fill accent-red" style="width:41%"></div></div>
+            <span>41%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── INSIGHTS ── -->
+    <section class="panel" id="panel-insights">
+      <div class="panel-header">
+        <h2 class="panel-title">Behavioral <span class="accent">Insights</span></h2>
+        <p class="panel-sub">AI-powered analysis of your study patterns</p>
+      </div>
+      <div class="insights-grid">
+        <div class="insight-card glass insight-highlight">
+          <div class="ins-icon">🌙</div>
+          <h4>Night Owl Peak</h4>
+          <p>You score <strong>23% higher</strong> between 9 PM – 1 AM. Consider scheduling hard topics then.</p>
+          <div class="ins-tag positive">Strength</div>
+        </div>
+        <div class="insight-card glass">
+          <div class="ins-icon">📉</div>
+          <h4>Math Consistency Gap</h4>
+          <p>Math sessions have the <strong>highest drop-off rate</strong> — 40% end early. Try shorter 15-min sprints.</p>
+          <div class="ins-tag warning">Needs Work</div>
+        </div>
+        <div class="insight-card glass">
+          <div class="ins-icon">⚡</div>
+          <h4>DSA Superpower</h4>
+          <p>Your DSA focus score avg is <strong>91/100</strong> — highest of all subjects this month.</p>
+          <div class="ins-tag positive">Excellent</div>
+        </div>
+        <div class="insight-card glass">
+          <div class="ins-icon">🔄</div>
+          <h4>Distraction Pattern</h4>
+          <p>75% of distraction attempts occur in the <strong>first 5 minutes</strong> of a session. Power through the start!</p>
+          <div class="ins-tag neutral">Insight</div>
+        </div>
+        <div class="insight-card glass">
+          <div class="ins-icon">🎯</div>
+          <h4>Optimal Session Length</h4>
+          <p>Your <strong>25-minute sessions</strong> yield the highest focus scores vs 45-min or 1-hr sessions.</p>
+          <div class="ins-tag positive">Optimized</div>
+        </div>
+        <div class="insight-card glass">
+          <div class="ins-icon">☕</div>
+          <h4>Post-Break Dip</h4>
+          <p>Focus drops <strong>18 points</strong> in sessions started right after a break. Add a 2-min warm-up ritual.</p>
+          <div class="ins-tag warning">Watch Out</div>
+        </div>
+      </div>
+
+      <!-- Focus Score Result (shown after session) -->
+      <div id="score-result" class="score-result glass hidden">
+        <h3>Session Complete! 🎉</h3>
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 180 180">
+            <circle class="sr-bg" cx="90" cy="90" r="78" />
+            <circle class="sr-fill" id="sr-fill" cx="90" cy="90" r="78" />
+          </svg>
+          <div class="score-num" id="score-num">—</div>
+        </div>
+        <div class="score-label" id="score-label">—</div>
+        <div class="score-breakdown">
+          <div class="sb-row"><span>Time on task</span><span id="sb-time">—</span></div>
+          <div class="sb-row"><span>Distractions blocked</span><span id="sb-dist">—</span></div>
+          <div class="sb-row"><span>Session completion</span><span id="sb-comp">—</span></div>
+        </div>
+        <button class="btn-primary btn-glow mt-lg" onclick="App.dismissScore()">Start New Session</button>
+      </div>
+    </section>
+
+    <!-- ── SETTINGS ── -->
+    <section class="panel" id="panel-settings">
+      <div class="panel-header">
+        <h2 class="panel-title">Settings <span class="accent">&amp; Preferences</span></h2>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-card glass">
+          <h3 class="settings-section-title">🎨 Appearance</h3>
+          <div class="setting-row">
+            <div>
+              <strong>Theme</strong>
+              <small>Choose your visual style</small>
+            </div>
+            <div class="theme-opts">
+              <button class="theme-chip active" data-theme="dark" onclick="App.setTheme('dark')">Dark</button>
+              <button class="theme-chip" data-theme="light" onclick="App.setTheme('light')">Light</button>
+              <button class="theme-chip" data-theme="neon" onclick="App.setTheme('neon')">Neon</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Accent Color</strong>
+              <small>Primary glow color</small>
+            </div>
+            <div class="color-opts">
+              <button class="color-dot active" style="--c:#a855f7" data-color="purple" onclick="App.setAccent('purple')"></button>
+              <button class="color-dot" style="--c:#06b6d4" data-color="cyan" onclick="App.setAccent('cyan')"></button>
+              <button class="color-dot" style="--c:#22c55e" data-color="green" onclick="App.setAccent('green')"></button>
+              <button class="color-dot" style="--c:#f59e0b" data-color="amber" onclick="App.setAccent('amber')"></button>
+              <button class="color-dot" style="--c:#ef4444" data-color="red" onclick="App.setAccent('red')"></button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-card glass">
+          <h3 class="settings-section-title">🔔 Notifications</h3>
+          <div class="setting-row">
+            <div><strong>Focus Reminders</strong><small>Periodic stay-on-track nudges</small></div>
+            <label class="toggle-switch"><input type="checkbox" checked /><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div><strong>Break Suggestions</strong><small>Remind me to take breaks</small></div>
+            <label class="toggle-switch"><input type="checkbox" checked /><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div><strong>Sound Effects</strong><small>Subtle UI audio cues</small></div>
+            <label class="toggle-switch"><input type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div><strong>Distraction Alerts</strong><small>Alert when blocked content detected</small></div>
+            <label class="toggle-switch"><input type="checkbox" checked /><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="settings-card glass">
+          <h3 class="settings-section-title">🧠 Study Preferences</h3>
+          <div class="setting-row">
+            <div><strong>Default Duration</strong><small>Preferred session length</small></div>
+            <select class="setting-select">
+              <option>25 min (Pomodoro)</option>
+              <option>45 min</option>
+              <option>60 min</option>
+              <option>Custom</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><strong>Default Mode</strong><small>Focus intensity preference</small></div>
+            <select class="setting-select">
+              <option>Deep Mode</option>
+              <option>Flow Mode</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><strong>Auto-start next session</strong><small>After a break, auto-begin</small></div>
+            <label class="toggle-switch"><input type="checkbox" /><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="settings-card glass">
+          <h3 class="settings-section-title">🔐 Blocked Categories</h3>
+          <div class="block-tags">
+            <span class="btag active">Social Media</span>
+            <span class="btag active">Video Streaming</span>
+            <span class="btag active">Gaming</span>
+            <span class="btag">Shopping</span>
+            <span class="btag active">News</span>
+            <span class="btag">Sports</span>
+            <span class="btag active">Entertainment</span>
+          </div>
+          <p class="settings-note">Tap to toggle blocked categories during Deep Mode sessions.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ═══════════════ DISTRACTION OVERLAY ═════════════════ -->
+<div id="distraction-overlay" class="distraction-overlay hidden">
+  <div class="distraction-modal glass">
+    <div class="dist-icon">🚨</div>
+    <h3>Hold Up, Scholar!</h3>
+    <p class="dist-msg">This content is <strong>not aligned</strong> with your current study goal:</p>
+    <div class="dist-goal glass-inner" id="dist-goal-label">DSA — Binary Trees</div>
+    <div class="dist-actions">
+      <button class="btn-primary btn-glow" onclick="App.closeDistraction()">
+        ← Return to Focus
+      </button>
+      <button class="btn-ghost" onclick="App.exitAnyway()">
+        Exit Session
+      </button>
+    </div>
+    <p class="dist-counter">Auto-returning in <span id="dist-countdown">10</span>s</p>
+  </div>
+</div>
+
+<!-- ═══════════════ EXIT MODAL ═════════════════ -->
+<div id="exit-modal" class="distraction-overlay hidden">
+  <div class="distraction-modal glass">
+    <div class="dist-icon">⚠️</div>
+    <h3>End Session?</h3>
+    <p class="dist-msg">You've still got time left. Leaving early will impact your focus score.</p>
+    <div class="dist-actions">
+      <button class="btn-primary btn-glow" onclick="App.cancelExit()">Keep Going 💪</button>
+      <button class="btn-ghost btn-danger" onclick="App.confirmExit()">End Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TOAST NOTIFICATIONS ═════════════════ -->
+<div id="toast-container" class="toast-container"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
